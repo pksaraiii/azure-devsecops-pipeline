@@ -1,6 +1,7 @@
 name: Azure DevSecOps CI Pipeline
 
 on:
+
   push:
     branches:
       - main
@@ -8,7 +9,11 @@ on:
   pull_request:
     branches:
       - main
-
+      
+permissions:
+  contents: read
+  id-token: write
+  
 jobs:
 
   build-and-test:
