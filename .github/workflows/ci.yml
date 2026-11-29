@@ -39,3 +39,25 @@ jobs:
 
       - name: Pipeline Success
         run: echo "CI Pipeline completed successfully!"
+    trivy-security-scan:
+
+    name: Trivy Container Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build -t azure-devsecops-app:latest .
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: azure-devsecops-app:latest
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
