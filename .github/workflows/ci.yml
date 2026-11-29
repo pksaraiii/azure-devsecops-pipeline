@@ -90,3 +90,28 @@ jobs:
 
       - name: Deployment Image Published
         run: echo "Docker image successfully published!"
+        
+  deploy-to-azure:
+    name: Deploy Application to Azure
+    runs-on: ubuntu-latest
+
+    needs: publish-docker-image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure Container Apps
+        run: |
+          az containerapp update \
+            --name devsecops-app \
+            --resource-group abhishek-devsecops \
+            --image docker.io/pksaraiii/azure-devsecops-pipeline:latest
+
+      - name: Deployment Successful
+        run: echo "Application deployed successfully to Azure!"
+  
