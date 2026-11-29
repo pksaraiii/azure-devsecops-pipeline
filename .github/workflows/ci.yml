@@ -12,13 +12,10 @@ on:
 jobs:
 
   build-and-test:
-
     name: Build and Test Application
-
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -39,13 +36,13 @@ jobs:
 
       - name: Pipeline Success
         run: echo "CI Pipeline completed successfully!"
-    trivy-security-scan:
 
+
+  trivy-security-scan:
     name: Trivy Container Security Scan
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
