@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 
 const app = express();
 
@@ -6,22 +7,22 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
 
-// Home route
-app.get("/", (req, res) => {
-    res.status(200).json({
-        message: "Azure DevSecOps Application Running Successfully!",
-        project: "Automated DevSecOps Pipeline",
-        environment: process.env.NODE_ENV || "development",
-        status: "Healthy"
-    });
-});
+const frontendPath = path.join(__dirname, "../frontend/dist");
 
-// Health check
+// Health check - keep this available for Azure
 app.get("/health", (req, res) => {
     res.status(200).json({
         status: "UP",
         timestamp: new Date().toISOString()
     });
+});
+
+// Serve React frontend
+app.use(express.static(frontendPath));
+
+// React routing fallback
+app.get(/.*/, (req, res) => {
+    res.sendFile(path.join(frontendPath, "index.html"));
 });
 
 // Start server

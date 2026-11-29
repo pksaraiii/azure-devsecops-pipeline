@@ -1,24 +1,34 @@
-# Use official Node.js image
+# Stage 1: Build React frontend
+FROM node:22-alpine AS frontend-build
+
+WORKDIR /frontend
+
+COPY frontend/package*.json ./
+
+RUN npm ci
+
+COPY frontend/ ./
+
+RUN npm run build
+
+
+# Stage 2: Build production backend
 FROM node:22-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy dependency files
 COPY package*.json ./
 
-# Install production dependencies
 RUN npm ci --omit=dev
 
-# Copy application source
 COPY src ./src
 
-# Set environment
+# Copy React production build
+COPY --from=frontend-build /frontend/dist ./frontend/dist
+
 ENV NODE_ENV=production
 ENV PORT=3000
 
-# Expose application port
 EXPOSE 3000
 
-# Run application
 CMD ["npm", "start"]
